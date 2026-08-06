@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Book — Script Quality Checklist</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #162033;
+      --muted: #667085;
+      --line: #e4e7ec;
+      --accent: #244b8f;
+      --accent-soft: #eaf0fb;
+      --danger: #b42318;
+      --danger-soft: #fef3f2;
+      --warning: #b54708;
+      --warning-soft: #fffaeb;
+      --success: #027a48;
+      --success-soft: #ecfdf3;
+      --shadow: 0 14px 40px rgba(16, 24, 40, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(36,75,143,.09), transparent 34%),
+        var(--bg);
+      line-height: 1.5;
+    }
+
+    .page {
+      width: min(1120px, calc(100% - 32px));
+      margin: 40px auto 72px;
+    }
+
+    .hero {
+      padding: 34px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #183463, #2f5fa8);
+      color: white;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      opacity: .76;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.05;
+    }
+
+    .hero p {
+      max-width: 760px;
+      margin: 16px 0 0;
+      color: rgba(255,255,255,.84);
+      font-size: 17px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(228,231,236,.85);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .checklist {
+      padding: 14px;
+    }
+
+    .item {
+      display: grid;
+      grid-template-columns: 32px minmax(0,1fr);
+      gap: 14px;
+      padding: 20px;
+      border-radius: 16px;
+      transition: .2s ease;
+    }
+
+    .item + .item {
+      border-top: 1px solid var(--line);
+      border-radius: 0;
+    }
+
+    .item:hover {
+      background: #fafbfc;
+    }
+
+    .item.checked {
+      background: var(--success-soft);
+    }
+
+    input[type="checkbox"] {
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border: 2px solid #98a2b3;
+      border-radius: 7px;
+      display: grid;
+      place-content: center;
+      cursor: pointer;
+      margin-top: 2px;
+      transition: .18s ease;
+      background: white;
+    }
+
+    input[type="checkbox"]::before {
+      content: "";
+      width: 11px;
+      height: 6px;
+      border-left: 2.5px solid white;
+      border-bottom: 2.5px solid white;
+      transform: rotate(-45deg) scale(0);
+      transition: .15s ease;
+      margin-top: -2px;
+    }
+
+    input[type="checkbox"]:checked {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    input[type="checkbox"]:checked::before {
+      transform: rotate(-45deg) scale(1);
+    }
+
+    .question {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .explanation {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .side {
+      position: sticky;
+      top: 24px;
+      padding: 24px;
+    }
+
+    .score-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+    }
+
+    .score {
+      font-size: 48px;
+      font-weight: 800;
+      letter-spacing: -.04em;
+      line-height: 1;
+    }
+
+    .count {
+      color: var(--muted);
+      font-size: 14px;
+      text-align: right;
+    }
+
+    .progress {
+      height: 12px;
+      background: #eaecf0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 18px 0 20px;
+    }
+
+    .bar {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      transition: width .3s ease, background .3s ease;
+      background: var(--danger);
+    }
+
+    .status {
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .status h2 {
+      font-size: 18px;
+      margin: 0 0 7px;
+    }
+
+    .status p {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .status.danger {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .status.warning {
+      color: var(--warning);
+      background: var(--warning-soft);
+    }
+
+    .status.success {
+      color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .reset {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .improvements {
+      margin-top: 24px;
+      padding: 26px;
+    }
+
+    .improvements h2 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .improvements > p {
+      color: var(--muted);
+      margin: 8px 0 20px;
+    }
+
+    .improvement-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 14px;
+    }
+
+    .improvement-card h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+    }
+
+    .improvement-card p {
+      color: var(--muted);
+      margin: 0 0 12px;
+      font-size: 14px;
+    }
+
+    .phrases {
+      display: grid;
+      gap: 8px;
+    }
+
+    .phrase {
+      background: #f8fafc;
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-style: italic;
+    }
+
+    .empty {
+      padding: 20px;
+      border-radius: 14px;
+      background: var(--success-soft);
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .legend {
+      display: grid;
+      gap: 9px;
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .legend span::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 8px;
+    }
+
+    .legend .l1::before { background: var(--danger); }
+    .legend .l2::before { background: var(--warning); }
+    .legend .l3::before { background: var(--success); }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .side { position: static; }
+      .hero { padding: 26px; }
+      .page { width: min(100% - 20px, 1120px); margin-top: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="eyebrow">Hungry Minds · Influencer Marketing</div>
+      <h1>The Book — Script Quality Checklist</h1>
+      <p>
+        Review the creator’s script against the elements found in the strongest-performing integrations.
+        Check each point that is clearly present in the script. The score and recommendations will update automatically.
+      </p>
+    </section>
+
+    <div class="layout">
+      <section class="card checklist" id="checklist"></section>
+
+      <aside class="card side">
+        <div class="score-head">
+          <div class="score" id="score">0%</div>
+          <div class="count" id="count">0 of 10 points</div>
+        </div>
+
+        <div class="progress">
+          <div class="bar" id="bar"></div>
+        </div>
+
+        <div class="status danger" id="status">
+          <h2>Rewrite required</h2>
+          <p>The script does not yet contain enough of the elements that make the top-performing integrations persuasive.</p>
+        </div>
+
+        <div class="legend">
+          <span class="l1">50% or less — rewrite required</span>
+          <span class="l2">51–80% — revise and improve</span>
+          <span class="l3">Above 80% — ready to approve</span>
+        </div>
+
+        <div class="actions">
+          <button class="reset" id="resetBtn">Reset checklist</button>
+        </div>
+      </aside>
+    </div>
+
+    <section class="card improvements" id="improvementsSection">
+      <h2>Recommended improvements</h2>
+      <p>Unchecked points will appear here together with practical guidance and ready-to-use phrase examples.</p>
+      <div id="improvements"></div>
+    </section>
+  </main>
+
+  <script>
+    const items = [
+      {
+        question: "Does the script open with a strong hook rather than simply announcing the sponsor?",
+        explanation: "The opening should create curiosity through a question, unusual observation, vivid comparison, or personal reaction.",
+        guidance: "Replace a generic sponsor introduction with an opening that makes the viewer want to understand what the book is.",
+        phrases: [
+          "“If civilization collapsed tomorrow, how would we even begin rebuilding it?”",
+          "“When this arrived, I expected a normal book. I was very wrong.”",
+          "“Calling this just a book feels slightly unfair.”"
+        ]
+      },
+      {
+        question: "Is it clear within the first 20–30 seconds why The Book is unusual?",
+        explanation: "The viewer should quickly understand that this is not a standard history or science book, but a premium visual object and intellectual artifact.",
+        guidance: "Add a clear reframe that moves the product out of the ordinary-book category.",
+        phrases: [
+          "“It feels less like a normal book and more like an artifact.”",
+          "“It is part encyclopedia, part art book, and part manual for rebuilding the world.”",
+          "“This is the kind of book you display rather than hide on a shelf.”"
+        ]
+      },
+      {
+        question: "Does the creator physically show the book rather than only talk about it?",
+        explanation: "The script should be supported by visible proof: the cover, thickness, pages, illustrations, and overall scale.",
+        guidance: "Add a direct demonstration and make the physical object part of the story.",
+        phrases: [
+          "“Look at the size of this thing.”",
+          "“Let me show you what it actually looks like inside.”",
+          "“You understand why it feels special as soon as you hold it.”"
+        ]
+      },
+      {
+        question: "Does the creator show or mention a specific page, spread, or topic?",
+        explanation: "Specific examples make the recommendation believable and show that the creator has genuinely explored the book.",
+        guidance: "Choose one or two real pages and react to them naturally.",
+        phrases: [
+          "“Let me open it to a completely random page.”",
+          "“Apparently, today we’re learning how refrigeration works.”",
+          "“Of course I opened it to wine-making. Civilization clearly has its priorities.”"
+        ]
+      },
+      {
+        question: "Does the script include a personal reaction, experience, or behavior?",
+        explanation: "A strong script explains how the creator actually interacts with the book instead of relying on a generic statement such as “I like it.”",
+        guidance: "Add a concrete behavior, surprise, favorite section, or personal use case.",
+        phrases: [
+          "“I’ve had it sitting next to my desk, and I keep opening it to random pages.”",
+          "“I thought I would only look at the illustrations, but I ended up reading entire sections.”",
+          "“Every time I pick it up, I discover something new.”"
+        ]
+      },
+      {
+        question: "Does the script make the book feel like a beautiful, premium physical object?",
+        explanation: "The viewer should be able to imagine owning, displaying, and handling the book.",
+        guidance: "Describe the physical and visual experience with concrete imagery rather than empty adjectives.",
+        phrases: [
+          "“Every spread looks like a cross between an engineering blueprint and a medieval manuscript.”",
+          "“It has the weight and feel of a proper collector’s book.”",
+          "“It looks fantastic on a desk, bookshelf, or coffee table.”"
+        ]
+      },
+      {
+        question: "Does the script explain why the book is enjoyable to explore, not merely informative?",
+        explanation: "The best integrations sell curiosity, discovery, and the urge to keep turning pages—not education alone.",
+        guidance: "Show how the book creates rabbit holes, surprise, and a loss of track of time.",
+        phrases: [
+          "“You open it for five minutes and suddenly realize twenty minutes have passed.”",
+          "“Every random page sends you down a different rabbit hole.”",
+          "“You don’t necessarily read it from beginning to end. You explore it.”"
+        ]
+      },
+      {
+        question: "Is the hidden quest used to create curiosity and mystery?",
+        explanation: "The quest should feel like a secret layer woven through the book, not a dry product feature.",
+        guidance: "Mention the hidden symbols, patterns, or mystery without revealing the solution.",
+        phrases: [
+          "“There’s a hidden quest woven throughout the book, which I’m not going to spoil.”",
+          "“The longer you look, the more hidden details you begin to notice.”",
+          "“Beyond the information itself, there’s a mystery hidden inside the book.”"
+        ]
+      },
+      {
+        question: "Is the social proof integrated naturally rather than presented as a list of statistics?",
+        explanation: "Crowdfunding success, bestseller status, and the team behind the book should reinforce the creator’s reaction.",
+        guidance: "Connect the proof to the visible quality of the product instead of stacking numbers.",
+        phrases: [
+          "“It raised more than $2 million through crowdfunding, and once you see it, that makes sense.”",
+          "“It later became a bestseller, so clearly I’m not the only person who finds it fascinating.”",
+          "“More than 50 artists, scientists, and designers worked on it.”"
+        ]
+      },
+      {
+        question: "Is the CTA clear, brief, and non-aggressive?",
+        explanation: "The viewer should know exactly where to go and what discount code to use, without the ending feeling like a hard sell.",
+        guidance: "End with one direct action and, if appropriate, a final line that returns to the creator’s personal experience.",
+        phrases: [
+          "“You can check out The Book using the link in the description and use code [CODE] for 10% off.”",
+          "“If this sounds like your kind of rabbit hole, follow the link below.”",
+          "“Just be prepared to lose an hour flipping through it.”"
+        ]
+      }
+    ];
+
+    const checklist = document.getElementById("checklist");
+    const scoreEl = document.getElementById("score");
+    const countEl = document.getElementById("count");
+    const barEl = document.getElementById("bar");
+    const statusEl = document.getElementById("status");
+    const improvementsEl = document.getElementById("improvements");
+
+    items.forEach((item, index) => {
+      const row = document.createElement("label");
+      row.className = "item";
+      row.innerHTML = `
+        <input type="checkbox" data-index="${index}" />
+        <div>
+          <div class="question">${index + 1}. ${item.question}</div>
+          <div class="explanation">${item.explanation}</div>
+        </div>
+      `;
+      checklist.appendChild(row);
+    });
+
+    function update() {
+      const checks = [...document.querySelectorAll('input[type="checkbox"]')];
+      const checked = checks.filter(c => c.checked).length;
+      const score = Math.round((checked / items.length) * 100);
+
+      scoreEl.textContent = `${score}%`;
+      countEl.textContent = `${checked} of ${items.length} points`;
+      barEl.style.width = `${score}%`;
+
+      checks.forEach(c => {
+        c.closest(".item").classList.toggle("checked", c.checked);
+      });
+
+      if (score <= 50) {
+        statusEl.className = "status danger";
+        statusEl.innerHTML = `
+          <h2>Rewrite required</h2>
+          <p>The script is missing too many of the core selling elements. Rework the structure before approval.</p>
+        `;
+        barEl.style.background = "var(--danger)";
+      } else if (score <= 80) {
+        statusEl.className = "status warning";
+        statusEl.innerHTML = `
+          <h2>Revision required</h2>
+          <p>The foundation is strong, but the script still needs improvement in the unchecked areas below.</p>
+        `;
+        barEl.style.background = "var(--warning)";
+      } else {
+        statusEl.className = "status success";
+        statusEl.innerHTML = `
+          <h2>Ready to approve</h2>
+          <p>The script includes the main elements found in the strongest-performing integrations.</p>
+        `;
+        barEl.style.background = "var(--success)";
+      }
+
+      const missing = checks
+        .filter(c => !c.checked)
+        .map(c => items[Number(c.dataset.index)]);
+
+      improvementsEl.innerHTML = "";
+
+      if (missing.length === 0) {
+        improvementsEl.innerHTML = `
+          <div class="empty">All checklist points are covered. The script is ready for final review.</div>
+        `;
+        return;
+      }
+
+      missing.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "improvement-card";
+        card.innerHTML = `
+          <h3>${item.question}</h3>
+          <p><strong>How to improve:</strong> ${item.guidance}</p>
+          <div class="phrases">
+            ${item.phrases.map(p => `<div class="phrase">${p}</div>`).join("")}
+          </div>
+        `;
+        improvementsEl.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('input[type="checkbox"]').forEach(input => {
+      input.addEventListener("change", update);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.querySelectorAll('input[type="checkbox"]').forEach(input => {
+        input.checked = false;
+      });
+      update();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    update();
+  </script>
+</body>
+</html>
